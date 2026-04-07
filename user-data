@@ -1,0 +1,60 @@
+#cloud-config
+autoinstall:
+  version: 1
+
+  # Identity configuration
+  identity:
+    hostname: server1
+    username: ansible
+    # Generated hashed password
+    password: $6$q5ZTvqutOb4/uN/g$jHxD.eVfQpwPMfstODrey3spkfmCNNBC7mIa9/Zx/I.KLhJQwiV1DSZAqb0ai05ToZoF0x2PhMEC2I4eTpPJ4/
+
+  # Locale and keyboard
+  locale: en_US.UTF-8
+  keyboard:
+    layout: hu
+
+  # Network configuration (Netplan format)
+  network:
+    version: 2
+    ethernets:
+      # Wildcard match catches the interface regardless of the hypervisor/hardware
+      default_interface:
+        match:
+          name: e*
+        dhcp4: true
+
+  # Storage layout
+  storage:
+    layout:
+      name: lvm
+
+  # Package installation
+  packages:
+    - git
+    - curl
+    - vim
+    - ufw
+    # Hypervisor tools (Uncomment the one you need based on your environment)
+    - qemu-guest-agent  # For Proxmox/KVM
+    # - open-vm-tools     # For VMware
+    # - hyperv-daemons    # For Hyper-V
+
+  # SSH configuration
+  ssh:
+    install-server: true
+    allow-pw: true
+
+  # Post-installation commands to prep for Ansible
+  late-commands:
+    # 1. Grant the 'ansible' user passwordless sudo
+    - echo 'ansible ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/ansible
+    - chmod 440 /target/etc/sudoers.d/ansible
+    
+    # 2. (Highly Recommended) Inject your SSH public key for secure Ansible connections
+    # Replace 'ssh-rsa AAAAB3...' with your actual public key
+    # - mkdir -p /target/home/ansible/.ssh
+    # - echo 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ... your-public-key' >> /target/home/ansible/.ssh/authorized_keys
+    # - chown -R 1000:1000 /target/home/ansible/.ssh
+    # - chmod 700 /target/home/ansible/.ssh
+    # - chmod 600 /target/home/ansible/.ssh/authorized_keys
